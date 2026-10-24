@@ -44,6 +44,26 @@ describe("FluentString", () => {
 			expect(str("Test").link().toString()).toBe("[[Test]]");
 		});
 
+		it("filename drops characters a filename can't hold", () => {
+			// The note Obsidian creates is "Dune Part Two", so a link built from the
+			// raw title would point at a file that can never exist.
+			expect(str("Dune: Part Two").filename().toString()).toBe("Dune Part Two");
+			expect(str('A/B\\C:D*E?F"G<H>I|J').filename().toString()).toBe("ABCDEFGHIJ");
+		});
+
+		it("filename leaves a title that needs no sanitizing untouched", () => {
+			expect(str("Parasite").filename().toString()).toBe("Parasite");
+		});
+
+		it("filename trims the whitespace left behind and strips edge dots", () => {
+			expect(str("  Trailing: ").filename().toString()).toBe("Trailing");
+			expect(str("...Ellipsis...").filename().toString()).toBe("Ellipsis");
+		});
+
+		it("link does NOT sanitize, so aliases keep their pipe", () => {
+			expect(str("Cris Perdiguer|Cris").link().toString()).toBe("[[Cris Perdiguer|Cris]]");
+		});
+
 		it("bold wraps in double asterisks", () => {
 			expect(str("Test").bold().toString()).toBe("**Test**");
 		});

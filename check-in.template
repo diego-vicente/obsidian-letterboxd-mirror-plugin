@@ -1,0 +1,36 @@
+<%
+const PEOPLE = {
+  "watched with cris": "Cris Perdiguer|Cris",
+  "watched with ines": "Inés Perdiguer|Inés",
+  "watched with michi": "Michel Romo|Michi",
+  "watched with terrazas": "Víctor Terrazas|Terrazas",
+  "watched with pais": "Alejandro Pais|Pais",
+  "watched with helen": "Elena G. Castañón|Helen",
+  "watched with cris fernandez": "Cristina Fernández Bescós|Cris Fernández",
+  "watched with clau": "Claudia Somovilla|Clau",
+};
+const withPeople = it.tags.toArray()
+  .map(t => PEOPLE[t])
+  .filter(Boolean);
+%>
+---
+type: [[Check-in]]
+date: <%= it.watchedDate %>T00:00:00
+alias:
+  - "<%= it.filmTitle %> on <%= it.watchedDate %>"
+on:
+  - "[[<%= it.filmTitle.filename() %> (<%= it.filmYear %>)]]"
+rating: <%= it.userRating.over(10) %>
+<% if (withPeople.length > 0) { %>with:
+<% withPeople.forEach(p => { %>  - "[[<%= p %>]]"
+<% }); } %>letterboxd_guid: <%= it.guid %>
+letterboxd_tags: <%= it.tags.yaml() %>
+tmdb_id: <%= it.tmdbId %>
+tags:
+  - cinema
+---
+
+## [Letterboxd review](<%= it.link %>)
+
+<% if (!it.review.isEmpty()) { %><%= it.review.quote() %>
+<% } %>

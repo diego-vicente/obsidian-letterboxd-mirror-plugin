@@ -109,36 +109,32 @@ describe("extractYear", () => {
 // ============================================================================
 
 describe("templateNeedsCredits", () => {
-	it("returns true for {{cast}}", () => {
-		expect(templateNeedsCredits("Cast: {{cast}}")).toBe(true);
+	// The engine moved from mustache to Eta, so credits are now referenced as
+	// `it.cast` rather than `{{cast}}`.
+	it("returns true for it.cast", () => {
+		expect(templateNeedsCredits("Cast: <%= it.cast %>")).toBe(true);
 	});
 
-	it("returns true for {{directors}}", () => {
-		expect(templateNeedsCredits("Directed by {{directors}}")).toBe(true);
+	it("returns true for it.directors", () => {
+		expect(templateNeedsCredits("Directed by <%= it.directors %>")).toBe(true);
 	});
 
-	it("returns true for {{characters}}", () => {
-		expect(templateNeedsCredits("{{characters}}")).toBe(true);
+	it("returns true for it.characters", () => {
+		expect(templateNeedsCredits("<%= it.characters %>")).toBe(true);
 	});
 
-	it("returns true for {{castWithRoles}}", () => {
-		expect(templateNeedsCredits("{{castWithRoles}}")).toBe(true);
+	it("returns true for it.castWithRoles", () => {
+		expect(templateNeedsCredits("<%= it.castWithRoles %>")).toBe(true);
 	});
 
-	it("returns true for cast with parameters", () => {
-		expect(templateNeedsCredits("{{cast yaml=true}}")).toBe(true);
-	});
-
-	it("returns true for directors with parameters", () => {
-		expect(templateNeedsCredits("{{directors yaml=true link=true}}")).toBe(true);
-	});
-
-	it("returns true for castWithRoles with parameters", () => {
-		expect(templateNeedsCredits("{{castWithRoles bullet=true linkActors=true}}")).toBe(true);
+	it("returns true when the variable carries fluent calls", () => {
+		expect(templateNeedsCredits("<%= it.cast.link().yaml() %>")).toBe(true);
+		expect(templateNeedsCredits("<%= it.directors.top(3).bullet() %>")).toBe(true);
+		expect(templateNeedsCredits("<%= it.castWithRoles.linkActors() %>")).toBe(true);
 	});
 
 	it("returns false for template without credits", () => {
-		expect(templateNeedsCredits("{{title}} ({{year}})")).toBe(false);
+		expect(templateNeedsCredits("<%= it.title %> (<%= it.year %>)")).toBe(false);
 	});
 
 	it("returns false for empty template", () => {
@@ -146,19 +142,20 @@ describe("templateNeedsCredits", () => {
 	});
 
 	it("returns false for similar but non-matching variables", () => {
-		expect(templateNeedsCredits("{{casting}}")).toBe(false);
-		expect(templateNeedsCredits("{{director}}")).toBe(false);
+		// A word boundary keeps these from matching `cast` / `directors`.
+		expect(templateNeedsCredits("<%= it.casting %>")).toBe(false);
+		expect(templateNeedsCredits("<%= it.director %>")).toBe(false);
 	});
 
 	it("handles complex templates correctly", () => {
 		const template = `
 ---
-title: {{title}}
-year: {{year}}
-genres: {{genres yaml=true}}
-cast: {{cast yaml=true}}
+title: <%= it.title %>
+year: <%= it.year %>
+genres: <%= it.genres.yaml() %>
+cast: <%= it.cast.yaml() %>
 ---
-# {{title}}
+# <%= it.title %>
 `;
 		expect(templateNeedsCredits(template)).toBe(true);
 	});
@@ -166,11 +163,11 @@ cast: {{cast yaml=true}}
 	it("handles template without credits", () => {
 		const template = `
 ---
-title: {{title}}
-year: {{year}}
-genres: {{genres yaml=true}}
+title: <%= it.title %>
+year: <%= it.year %>
+genres: <%= it.genres.yaml() %>
 ---
-# {{title}}
+# <%= it.title %>
 `;
 		expect(templateNeedsCredits(template)).toBe(false);
 	});

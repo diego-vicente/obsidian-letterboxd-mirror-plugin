@@ -3,6 +3,7 @@
  */
 
 import { Eta } from "eta";
+import { sanitizeFilename } from "../utils/filename";
 import {
 	FluentString,
 	FluentArray,
@@ -76,18 +77,9 @@ export function renderTemplate<T extends object>(template: string, data: T): str
  * @returns Sanitized filename (without extension)
  */
 export function generateFilename<T extends object>(template: string, data: T): string {
-	let filename = eta.renderString(template, data);
-
-	// Sanitize: remove characters invalid in filenames
-	// Invalid chars: / \ : * ? " < > |
-	const INVALID_FILENAME_CHARS = /[/\\:*?"<>|]/g;
-	filename = filename.replace(INVALID_FILENAME_CHARS, "");
-
-	// Remove leading/trailing whitespace and dots
-	const LEADING_TRAILING_DOTS = /^\.+|\.+$/g;
-	filename = filename.trim().replace(LEADING_TRAILING_DOTS, "");
-
-	return filename;
+	// Shared with the `.filename()` template helper, so a wiki-link target and the
+	// file it points at are sanitized by exactly the same rule.
+	return sanitizeFilename(eta.renderString(template, data));
 }
 
 // ============================================================================

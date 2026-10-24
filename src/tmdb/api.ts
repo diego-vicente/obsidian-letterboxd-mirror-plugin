@@ -124,14 +124,14 @@ const CREDITS_VARIABLES = ["cast", "characters", "castWithRoles", "directors"];
 
 /**
  * Checks if a template uses any credits-related variables
- * Matches both {{variable}} and {{variable param=value}} syntax
+ * Matches Eta syntax: it.variableName (e.g., it.cast, it.directors)
  * @param template - Template string to check
  * @returns true if credits data is needed
  */
 export function templateNeedsCredits(template: string): boolean {
-	// Match {{variableName}} or {{variableName param=value...}}
+	// Match it.variableName in Eta templates
 	return CREDITS_VARIABLES.some((v) => {
-		const pattern = new RegExp(`\\{\\{${v}(\\s|\\})`);
+		const pattern = new RegExp(`it\\.${v}\\b`);
 		return pattern.test(template);
 	});
 }

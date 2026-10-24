@@ -8,7 +8,7 @@ const SETTINGS_SAVE_DEBOUNCE_MS = 500;
 
 /** Default note template using Eta syntax */
 const DEFAULT_NOTE_TEMPLATE = `---
-film: "[[<%= it.filmTitle %> (<%= it.filmYear %>)]]"
+film: "[[<%= it.filmTitle.filename() %> (<%= it.filmYear %>)]]"
 rating: <%= it.userRating.over(10) %>
 watched_date: <%= it.watchedDate %>
 letterboxd_url: <%= it.link.yaml() %>
@@ -18,7 +18,7 @@ letterboxd_guid: <%= it.guid %>
 letterboxd_tags: <%= it.tags.yaml() %>
 ---
 
-# [[<%= it.filmTitle %> (<%= it.filmYear %>)]]
+# [[<%= it.filmTitle.filename() %> (<%= it.filmYear %>)]]
 
 <% if (!it.posterUrl.isEmpty()) { %>![Poster](<%= it.posterUrl %>)
 <% } %>

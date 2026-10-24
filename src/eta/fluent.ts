@@ -3,6 +3,8 @@
  * Enables syntax like: it.cast.top(5).link().bullet()
  */
 
+import { sanitizeFilename } from "../utils/filename";
+
 // ============================================================================
 // FluentString
 // ============================================================================
@@ -33,6 +35,23 @@ export class FluentString {
 	/** Wrap in Obsidian wiki-link brackets */
 	link(): FluentString {
 		return new FluentString(`[[${this.value}]]`);
+	}
+
+	/**
+	 * Render as it appears in a note's filename, dropping the characters a
+	 * filename can't hold (`/ \ : * ? " < > |`).
+	 *
+	 * Use this for any wiki-link target built from a title: Obsidian strips those
+	 * characters when it creates the note, so `[[Dune: Part Two (2024)]]` points
+	 * at a file that can never exist — the note is `Dune Part Two (2024)`. The
+	 * link silently resolves to nothing, which also breaks anything derived from
+	 * backlinks.
+	 *
+	 * Deliberately separate from `link()`: that one is also used for
+	 * `[[Note|Alias]]` links, and sanitizing there would eat the `|`.
+	 */
+	filename(): FluentString {
+		return new FluentString(sanitizeFilename(this.value));
 	}
 
 	/** Apply bold formatting */
